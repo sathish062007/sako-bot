@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Shared Conversation — SAKO AI</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+
+  <!-- Highlight.js for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- DOMPurify for security sanitization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    /* Standalone Shared View Enhancements */
+    body {
+      background-color: var(--bg-main, #ffffff);
+      color: var(--text-primary, #111111);
+      font-family: var(--font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .share-navbar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle, #e5e7eb);
+      background: rgba(255, 255, 255, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .share-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary, #111111);
+    }
+
+    .share-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .share-container {
+      max-width: var(--chat-max-width, 780px);
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 80px 16px;
+      box-sizing: border-box;
+      flex: 1;
+    }
+
+    .share-header-card {
+      background: var(--bg-surface, #f4f5f6);
+      border: 1px solid var(--border-subtle, #e5e7eb);
+      border-radius: var(--radius-lg, 20px);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .share-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary, #111111);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .share-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted, #8b919d);
+    }
+
+    .share-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sako-lime, #d3f46a);
+      color: var(--sako-black, #0d0d0d);
+      padding: 2px 10px;
+      border-radius: var(--radius-full, 9999px);
+      font-weight: 600;
+      font-size: 0.74rem;
+      border: 1px solid var(--sako-lime-border, #b8e13a);
+    }
+
+    .shared-messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .shared-msg-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .shared-msg-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .shared-msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .shared-msg-avatar.user {
+      background: #0d0d0d;
+      color: #ffffff;
+      border-radius: 50%;
+    }
+
+    .shared-msg-avatar.assistant {
+      background: var(--sako-lime, #d3f46a);
+      border: 1px solid var(--sako-lime-border, #b8e13a);
+      color: #0d0d0d;
+    }
+
+    .shared-msg-body {
+      max-width: 82%;
+      overflow-x: auto;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text-primary, #111111);
+      padding: 12px 16px;
+    }
+
+    .shared-msg-row.user .shared-msg-body {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .shared-msg-row.assistant .shared-msg-body {
+      background: var(--sako-lime, #d3f46a);
+      border: 1px solid var(--sako-lime-border, #b8e13a);
+      border-radius: 18px 18px 18px 4px;
+      color: #0d0d0d;
+    }
+
+    .shared-msg-body pre {
+      background: #16181d;
+      color: #f3f4f6;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .share-footer-cta {
+      margin-top: 40px;
+      padding: 24px;
+      background: var(--bg-surface, #f4f5f6);
+      border: 1px solid var(--border-subtle, #e5e7eb);
+      border-radius: var(--radius-lg, 20px);
+      text-align: center;
+    }
+
+    .share-error-card {
+      background: var(--bg-surface, #f4f5f6);
+      border: 1px solid var(--border-subtle, #e5e7eb);
+      border-radius: var(--radius-lg, 20px);
+      padding: 40px 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="share-navbar">
+    <a href="/" class="share-nav-brand">
+      <span class="sako-lime-badge sm">
+        <img src="/assets/logo.png" alt="SAKO AI Logo" class="brand-logo-img">
+      </span>
+      <span style="font-weight: 700; font-size: 1rem; letter-spacing: -0.2px;">SAKO AI</span>
+      <span class="share-badge">Shared Chat</span>
+    </a>
+
+    <div class="share-nav-actions">
+      <button class="btn-secondary" id="btnCopyEntireChat" title="Copy entire chat text" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.8rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy text</span>
+      </button>
+
+      <a href="/" class="btn-primary" style="text-decoration: none; font-size: 0.82rem; padding: 7px 14px;">
+        Chat with SAKO AI &rarr;
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Shared Container -->
+  <main class="share-container">
+    <div id="loadingIndicator" style="text-align: center; padding: 60px 0; color: var(--text-muted, #737373);">
+      <div style="font-size: 1.5rem; margin-bottom: 10px;">⏳</div>
+      <div>Loading shared conversation...</div>
+    </div>
+
+    <div id="errorState" class="share-error-card" style="display: none;">
+      <div style="font-size: 2.2rem; margin-bottom: 12px;">🔒</div>
+      <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;" id="errorTitle">Conversation Unavailable</h2>
+      <p style="font-size: 0.88rem; color: var(--text-secondary, #b4b4b4); max-width: 420px; margin: 0 auto 20px;" id="errorMessage">
+        This shared conversation link has expired, been revoked by its author, or does not exist.
+      </p>
+      <a href="/" class="btn-primary" style="display: inline-block; text-decoration: none; font-size: 0.86rem; padding: 8px 18px;">
+        Go to SAKO AI Home
+      </a>
+    </div>
+
+    <div id="sharedContent" style="display: none;">
+      <div class="share-header-card">
+        <h1 class="share-title" id="chatTitle">Conversation</h1>
+        <div class="share-meta">
+          <span id="chatDate">Shared</span>
+          <span>•</span>
+          <span id="chatMsgCount">0 messages</span>
+          <span id="partialBadge" class="share-badge" style="display: none;">Selected messages</span>
+        </div>
+      </div>
+
+      <div class="shared-messages-list" id="messagesList">
+        <!-- Rendered messages -->
+      </div>
+
+      <div class="share-footer-cta">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">Explore SAKO AI</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary, #b4b4b4); margin-bottom: 16px;">
+          SAKO AI is an intelligent, high-performance assistant developed by Hasatz Solutions Private Limited.
+        </p>
+        <a href="/" class="btn-primary" style="text-decoration: none; padding: 9px 20px; font-size: 0.88rem;">
+          Start your own conversation &rarr;
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Marked configuration
+    if (window.marked) {
+      marked.setOptions({
+        gfm: true,
+        breaks: true,
+        tables: true,
+        highlight: function(code, lang) {
+          if (window.hljs && lang && hljs.getLanguage(lang)) {
+            try {
+              return hljs.highlight(code, { language: lang }).value;
+            } catch (e) {}
+          }
+          return code;
+        }
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast success';
+      toast.innerHTML = `<span>✓</span><span>${message}</span>`;
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    async function loadSharedChat() {
+      const pathParts = window.location.pathname.split('/');
+      let shareId = pathParts[pathParts.length - 1];
+      if (!shareId || shareId === 'share.html' || shareId === 'share') {
+        const urlParams = new URLSearchParams(window.location.search);
+        shareId = urlParams.get('id');
+      }
+
+      if (!shareId) {
+        showError('No conversation ID specified in the link.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/chats/share/${encodeURIComponent(shareId)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          showError(data?.error?.message || 'This conversation is no longer available.');
+          return;
+        }
+
+        renderSharedChat(data);
+      } catch (err) {
+        showError('Failed to load conversation. Please check your internet connection.');
+      }
+    }
+
+    let loadedMessages = [];
+
+    function renderSharedChat(chat) {
+      document.getElementById('loadingIndicator').style.display = 'none';
+      document.getElementById('sharedContent').style.display = 'block';
+
+      document.getElementById('chatTitle').textContent = chat.title || 'Shared Conversation';
+      document.title = `${chat.title || 'Shared Conversation'} — SAKO AI`;
+
+      const formattedDate = new Date(chat.createdAt).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      document.getElementById('chatDate').textContent = `Shared on ${formattedDate}`;
+      document.getElementById('chatMsgCount').textContent = `${chat.messages.length} message${chat.messages.length === 1 ? '' : 's'}`;
+
+      if (chat.isPartial) {
+        document.getElementById('partialBadge').style.display = 'inline-flex';
+      }
+
+      loadedMessages = chat.messages || [];
+      const listElem = document.getElementById('messagesList');
+      listElem.innerHTML = '';
+
+      loadedMessages.forEach(msg => {
+        const isUser = msg.role === 'user';
+        const row = document.createElement('div');
+        row.className = `shared-msg-row ${isUser ? 'user' : 'assistant'}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = `shared-msg-avatar ${isUser ? 'user' : 'assistant'}`;
+        if (isUser) {
+          avatar.textContent = 'U';
+        } else {
+          avatar.innerHTML = '<img src="/assets/logo.png" alt="SAKO AI" style="width: 24px; height: 24px; border-radius: 7px; object-fit: cover;">';
+        }
+
+        const body = document.createElement('div');
+        body.className = 'shared-msg-body';
+        const rendered = window.marked ? marked.parse(msg.content || '') : (msg.content || '');
+        body.innerHTML = window.DOMPurify ? DOMPurify.sanitize(rendered) : rendered;
+
+        row.appendChild(avatar);
+        row.appendChild(body);
+        listElem.appendChild(row);
+      });
+    }
+
+    function showError(message) {
+      document.getElementById('loadingIndicator').style.display = 'none';
+      document.getElementById('sharedContent').style.display = 'none';
+      document.getElementById('errorState').style.display = 'block';
+      if (message) document.getElementById('errorMessage').textContent = message;
+    }
+
+    document.getElementById('btnCopyEntireChat')?.addEventListener('click', () => {
+      if (!loadedMessages || loadedMessages.length === 0) return;
+      const fullText = loadedMessages.map(m => `[${m.role === 'user' ? 'User' : 'SAKO AI'}]:\n${m.content}\n`).join('\n---\n\n');
+      navigator.clipboard.writeText(fullText).then(() => {
+        showToast('Full conversation text copied to clipboard!');
+      }).catch(() => {
+        showToast('Unable to copy automatically.');
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', loadSharedChat);
+  </script>
+</body>
+</html>

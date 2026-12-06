@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SAKO AI - Intelligent Assistant</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  
+  <!-- Highlight.js for code styling -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  
+  <!-- Marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <!-- DOMPurify for security sanitization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+
+  <!-- Google Sign-In Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- SAKO AI Realistic SaaS Theme -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Mobile Backdrop Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-search-wrapper">
+        <div class="sidebar-search-box">
+          <svg class="sidebar-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="sidebar-search-input" id="sidebarSearchInput" placeholder="Search here..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="chat-history-container" id="chatHistoryContainer">
+        <!-- Pinned Section -->
+        <div class="history-section" id="pinnedSection" style="display: none;">
+          <div class="history-section-title">
+            <span class="section-title-left">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5"></path>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+              </svg>
+              <span>Pinned</span>
+            </span>
+            <span class="history-count-pill" id="pinnedCountBadge">0</span>
+          </div>
+          <div id="pinnedHistoryList"></div>
+        </div>
+
+        <!-- Chats Section -->
+        <div class="history-section" id="recentSection">
+          <div class="history-section-title">
+            <span class="section-title-left">
+              <span>Chats</span>
+              <span class="history-count-pill" id="recentCountBadge">0</span>
+            </span>
+            <button class="btn-delete-all-inline" id="btnClearAllHistory" title="Clear all conversations">
+              <span>Delete all</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+          <div id="historyList">
+            <!-- History items injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Archived Section -->
+        <div class="history-section archived-section" id="archivedSection" style="display: none;">
+          <div class="history-section-title history-collapsible-title" id="btnToggleArchived">
+            <span class="section-title-left">
+              <span id="archivedArrow" style="display: inline-block; transition: transform 0.2s;">▶</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                <rect x="1" y="3" width="22" height="5"></rect>
+                <line x1="10" y1="12" x2="14" y2="12"></line>
+              </svg>
+              <span>Archived</span>
+            </span>
+            <span class="history-count-pill" id="archivedCountBadge">0</span>
+          </div>
+          <div id="archivedHistoryList" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- User Profile / Auth Section (Admin button ONLY appears here for sksathish2871@gmail.com) -->
+      <div class="sidebar-profile-section" id="sidebarProfileSection">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="company-credit">
+          Hasatz Solutions Private Limited
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="main-chat">
+      
+      <!-- Top Navigation -->
+      <nav class="top-navbar">
+        <div class="top-nav-left">
+          <button class="btn-sidebar-toggle" id="btnToggleSidebar" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="top-nav-right">
+          <button class="btn-top-menu" id="btnActiveChatMenu" title="Chat Options" style="display: none;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="12" cy="19" r="2"></circle>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Scrollable Message Feed -->
+      <div class="chat-messages-container" id="chatMessagesContainer">
+        
+        <!-- Welcome Hero View (shown when messages are empty) -->
+        <div class="welcome-hero" id="welcomeHero">
+          <div class="welcome-greeting-pill" id="welcomeGreetingPill">
+            <img src="assets/logo.png" alt="SAKO AI" class="welcome-greeting-avatar">
+            <span class="welcome-greeting-text" id="welcomeGreetingText">Hello there!</span>
+          </div>
+
+          <h1 class="welcome-title">How can I help you?</h1>
+          <p class="welcome-subtitle">
+            Ask anything, upload programming PDFs, analyze images, or turn on Smart Answer &amp; Deep Research.
+          </p>
+
+          <div class="suggestion-cards-grid">
+            
+            <button type="button" class="suggestion-card" data-prompt="Explain how neural networks and modern AI transformers work in simple language with intuitive real-world analogies.">
+              <span class="suggestion-pill-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"></path>
+                </svg>
+              </span>
+              <span>Smart Explanation</span>
+            </button>
+
+            <button type="button" class="suggestion-card" data-prompt="Conduct an in-depth Deep Research Report on: Autonomous Multi-Agent AI Systems in 2026" data-deep="true">
+              <span class="suggestion-pill-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+              </span>
+              <span>Deep Research Report</span>
+            </button>
+
+            <button type="button" class="suggestion-card" data-prompt="Analyse my uploaded programming PDF: Explain every question, provide the Aim, Concept, Algorithm, complete formatted code with comments, line-by-line explanation, sample I/O, and dry run trace table.">
+              <span class="suggestion-pill-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </span>
+              <span>PDF Programming Assistant</span>
+            </button>
+
+            <button type="button" class="suggestion-card" data-prompt="Write a modern, fast JavaScript async streaming client with Server-Sent Events (SSE) and error retries.">
+              <span class="suggestion-pill-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </span>
+              <span>Coding Assistance</span>
+            </button>
+
+            <button type="button" class="suggestion-card" data-prompt="Please correct and elevate this sentence: 'our team has completed the tasks yesterday and we are waiting for your approval to proceed further'">
+              <span class="suggestion-pill-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </span>
+              <span>Fix my grammar</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Dynamic Message Rows -->
+        <div class="messages-wrapper" id="messagesWrapper" style="display: none;"></div>
+
+      </div>
+
+      <!-- Drag and Drop Overlay -->
+      <div class="drag-drop-overlay" id="dragDropOverlay" style="display: none;">
+        <div class="drag-drop-card">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="drag-drop-title">Drop files or images here</div>
+          <div class="drag-drop-sub">Analyze documents, extract text, or inspect images with SAKO AI</div>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="chat-input-wrapper">
+        <div class="chat-input-box">
+
+          <!-- Attachment Preview Tray (Images & Documents) -->
+          <div class="attachment-preview-tray" id="attachmentPreviewTray" style="display: none;"></div>
+
+          <div class="composer-main-row">
+            <button class="btn-icon-secondary composer-plus-btn" id="btnAttachFile" title="Attach files or images (PDF, Code, Images, Docs)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+
+            <button class="btn-icon-secondary composer-img-btn" id="btnAttachImageQuick" title="Upload image or screenshot" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </button>
+            <input type="file" id="fileAttachmentInput" multiple style="display: none;" accept="image/*,.pdf,.txt,.md,.csv,.tsv,.json,.js,.py,.html,.css,.ts,.jsx,.tsx,.c,.cpp,.java,.sql">
+
+            <textarea 
+              class="chat-textarea" 
+              id="chatInput" 
+              placeholder="Ask anything..." 
+              rows="1"></textarea>
+
+            <div class="composer-right-actions">
+              <button class="btn-send" id="btnSend" title="Send message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==========================================================================
+       Premium & Cute Login Modal
+       ========================================================================== -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-card login-modal-card cute-login-card" style="max-width: 410px;">
+      <div class="cute-login-ambient-bg" aria-hidden="true"></div>
+      <button class="modal-close-btn login-modal-close" id="btnCloseLoginModal" aria-label="Close">&times;</button>
+
+      <div class="login-hero-header">
+        <div class="cute-mascot-stage">
+          <span class="cute-sparkle s1" aria-hidden="true">✦</span>
+          <span class="cute-sparkle s2" aria-hidden="true">✦</span>
+          <div class="cute-mascot-ring">
+            <img src="assets/logo.png" alt="SAKO AI Mascot" class="cute-mascot-img">
+          </div>
+          <span class="cute-speech-bubble">Hi friend! Ready to chat?</span>
+        </div>
+
+        <h2 class="login-welcome-title">Welcome Back!</h2>
+        <p class="login-welcome-sub">Sign in to save your chats &amp; personalize SAKO AI</p>
+      </div>
+
+      <div class="modal-body" style="padding-top: 6px; position: relative; z-index: 2;">
+        <!-- Pill Segmented Switcher -->
+        <div class="auth-mode-tabs">
+          <button type="button" class="auth-mode-tab active" id="tabLoginSignIn">Sign in</button>
+          <button type="button" class="auth-mode-tab" id="tabLoginGuest">Select Language</button>
+        </div>
+
+        <form id="emailLoginForm" onsubmit="return false;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email address</label>
+            <div class="cute-input-wrap">
+              <span class="cute-input-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </span>
+              <input 
+                type="email" 
+                class="form-input cute-input-with-icon" 
+                id="loginEmail" 
+                placeholder="you@example.com" 
+                required>
+            </div>
+          </div>
+
+          <div class="form-group" id="passwordGroup" style="margin-top: 10px;">
+            <label class="form-label" for="loginPassword">
+              <span>Password</span>
+            </label>
+            <div class="cute-input-wrap">
+              <span class="cute-input-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <input 
+                type="password" 
+                class="form-input cute-input-with-icon" 
+                id="loginPassword" 
+                placeholder="••••••••"
+                style="padding-right: 38px;">
+              <button type="button" class="cute-input-eye-btn" id="btnTogglePasswordVis" title="Show or hide password" aria-label="Show or hide password">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn-primary btn-auth-black-pill cute-login-cta" id="btnSubmitLogin" style="width: 100%;">
+              <span>Sign in</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="auth-divider">
+          <span>or continue with</span>
+        </div>
+
+        <!-- Google Sign-In Button -->
+        <button class="btn-google-signin cute-google-btn" id="btnGoogleSignInAction" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <button type="button" class="btn-skip-login" id="btnSkipLogin">
+          <span>Skip for now</span>
+          <span class="skip-circle-arrow">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       User Preferences & Language Selection Modal (Post-Login & On-Demand)
+       ========================================================================== -->
+  <div class="modal-overlay" id="userPreferencesModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <span class="sako-lime-badge sm" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </span>
+          <span>Personalize Your SAKO AI</span>
+        </div>
+        <button class="modal-close-btn" id="btnClosePreferencesModal" title="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="preferences-subtitle">Choose your nickname and preferred language. SAKO AI will automatically communicate with you in this language.</p>
+
+        <!-- Nickname Field -->
+        <div class="form-group">
+          <label class="form-label" for="userNicknameInput">
+            <span>Your Nickname</span>
+          </label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="userNicknameInput" 
+            placeholder="e.g. Sathish, Alex, Priya, Max..." 
+            maxlength="40"
+            autocomplete="nickname">
+          <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">SAKO AI will greet and address you by this name.</span>
+        </div>
+
+        <!-- Language Selection -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label class="form-label">
+            <span>Select Chat Language</span>
+          </label>
+          <div class="language-grid" id="languageGridContainer">
+            <!-- Language cards rendered dynamically by app.js -->
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn-primary" id="btnSavePreferences" style="width: 100%; padding: 10px 14px; font-size: 0.9rem;">
+            Save &amp; Start Chatting
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       Admin-Only Dashboard Modal (STRICTLY HIDDEN from ordinary users)
+       ========================================================================== -->
+  <div class="modal-overlay" id="adminDashboardModal">
+    <div class="modal-card admin-modal-card">
+      
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <span class="sako-lime-badge sm" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span>SAKO AI Admin Control</span>
+          <div class="admin-header-badge">
+            <span>Verified: sksathish2871@gmail.com</span>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="btnCloseAdminModal">&times;</button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab-btn active" data-tab="tabApiProviders">
+          <span>API Providers &amp; Keys</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tabModelSettings">
+          <span>Model &amp; Runtime</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tabPromptEditor">
+          <span>System Prompts Editor</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tabSecurity">
+          <span>Security &amp; Authorization</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tabAuditLogs">
+          <span>Audit Logs</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: API Providers & Keys -->
+      <div class="admin-tab-pane active" id="tabApiProviders">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="color: var(--text-primary); font-size: 0.96rem;">Configured AI Providers</h3>
+            <p style="color: var(--text-muted); font-size: 0.78rem;">
+              Manage models, endpoints, and credentials. Keys are masked on the server.
+            </p>
+          </div>
+          <button class="btn-secondary" id="btnAddNewProvider" style="font-size: 0.76rem; padding: 5px 10px;">
+            + Add Provider
+          </button>
+        </div>
+
+        <div class="provider-cards-list" id="providerCardsContainer">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Tab 2: Model & Behavior Settings -->
+      <div class="admin-tab-pane" id="tabModelSettings">
+        <h3 style="color: var(--text-primary); font-size: 0.96rem;">Model Runtime Settings</h3>
+        
+        <div class="provider-controls-grid">
+          <div class="form-group">
+            <label class="form-label" for="adminDefaultModel">Active Primary Model</label>
+            <input type="text" class="form-input" id="adminDefaultModel">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adminMaxTokens">Max Tokens</label>
+            <input type="number" class="form-input" id="adminMaxTokens" value="3500">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Conversational Temperature (0.0 - 1.0)</span>
+            <span id="adminNormalTempLabel" style="color: var(--text-green); font-weight: 600;">0.6</span>
+          </label>
+          <input type="range" min="0" max="1" step="0.05" class="form-input" id="adminNormalTemp">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Deep Research Temperature (0.0 - 1.0)</span>
+            <span id="adminDeepTempLabel" style="color: var(--text-green); font-weight: 600;">0.5</span>
+          </label>
+          <input type="range" min="0" max="1" step="0.05" class="form-input" id="adminDeepTemp">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adminContextPairs">Context Window (Message Pairs)</label>
+          <input type="number" class="form-input" id="adminContextPairs" value="8">
+        </div>
+      </div>
+
+      <!-- Tab 3: System Prompts Editor -->
+      <div class="admin-tab-pane" id="tabPromptEditor">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="color: var(--text-primary); font-size: 0.96rem;">System Prompts Editor</h3>
+            <p style="color: var(--text-muted); font-size: 0.78rem;">
+              Edit core personality, tone, sentence formation rules, and Deep Research instructions.
+            </p>
+          </div>
+          <button class="btn-secondary" id="btnResetPrompts" style="font-size: 0.76rem; border-color: #ef4444; color: #ef4444;">
+            Reset to Defaults
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>SAKO AI Core Production Prompt</span>
+          </label>
+          <textarea class="prompt-editor-box" id="adminCorePrompt"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>SAKO AI Deep Research Engine Prompt</span>
+          </label>
+          <textarea class="prompt-editor-box" id="adminDeepPrompt"></textarea>
+        </div>
+      </div>
+
+      <!-- Tab 4: Security & Access -->
+      <div class="admin-tab-pane" id="tabSecurity">
+        <h3 style="color: var(--text-primary); font-size: 0.96rem;">Security Policy</h3>
+
+        <div class="provider-card">
+          <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-green);">
+            Backend Role-Based Access Control
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+            Only requests authenticated as <code>sksathish2871@gmail.com</code> with valid signed tokens can read or write to administrative routes. Unauthenticated or non-admin requests receive <code>403 Forbidden</code>.
+          </p>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">
+            • <strong>API Keys</strong>: Stored server-side in <code>.env</code> and <code>data/sako-config.json</code>.<br>
+            • <strong>Masking</strong>: Displayed as <code>gsk_••••••••••••3a9f</code>.<br>
+            • <strong>Isolation</strong>: Ordinary users cannot view or trigger admin capabilities.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Audit & Activity Logs -->
+      <div class="admin-tab-pane" id="tabAuditLogs">
+        <h3 style="color: var(--text-primary); font-size: 0.96rem;">Audit Logs</h3>
+        <p style="color: var(--text-muted); font-size: 0.78rem; margin-bottom: 10px;">
+          Chronological record of configuration modifications and logins.
+        </p>
+
+        <div class="audit-table-wrapper">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Administrator</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span id="adminSaveStatusText" style="font-size: 0.8rem; color: var(--text-green); font-weight: 500;"></span>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btnCancelAdminChanges">Cancel</button>
+          <button class="btn-primary" id="btnSaveAdminChanges">Save changes</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Image Lightbox Viewer Modal -->
+  <div class="lightbox-overlay" id="imageLightboxModal" style="display: none;">
+    <div class="lightbox-container">
+      <button class="lightbox-close-btn" id="btnCloseLightbox" title="Close image viewer">&times;</button>
+      <img src="" alt="Enlarged preview" class="lightbox-image" id="lightboxImage">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- Chat Context Menu (Dropdown for chat actions) -->
+  <div class="chat-dropdown-menu" id="chatDropdownMenu" style="display: none;">
+    <button class="dropdown-item" id="menuActionNewChat" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </span>
+      <span>New Chat</span>
+    </button>
+    <button class="dropdown-item" id="menuActionRename" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      </span>
+      <span>Rename Chat</span>
+    </button>
+    <button class="dropdown-item" id="menuActionPin" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+      </span>
+      <span id="menuActionPinText">Pin Chat</span>
+    </button>
+    <button class="dropdown-item" id="menuActionSelectMessages" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      </span>
+      <span>Select Messages</span>
+    </button>
+    <button class="dropdown-item" id="menuActionCopy" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </span>
+      <span>Copy Conversation</span>
+    </button>
+    <button class="dropdown-item" id="menuActionArchive" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+      </span>
+      <span id="menuActionArchiveText">Archive Chat</span>
+    </button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item text-danger" id="menuActionDelete" type="button">
+      <span class="dropdown-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      </span>
+      <span>Delete Chat</span>
+    </button>
+  </div>
+
+  <!-- Share Conversation Modal -->
+  <div class="modal-overlay" id="shareConversationModal" style="display: none;">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="modal-title-group" style="display: flex; align-items: center; gap: 10px;">
+          <span class="sako-lime-badge sm" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+          </span>
+          <h2 class="modal-title" style="font-size: 1rem;">Share Conversation</h2>
+        </div>
+        <button class="modal-close-btn" id="btnCloseShareModal" aria-label="Close share modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding-top: 14px;">
+        <!-- Scope Options -->
+        <div class="share-scope-selector">
+          <label class="share-scope-option active" id="shareScopeEntireOption">
+            <input type="radio" name="shareScope" value="entire" checked>
+            <div class="share-scope-text">
+              <span class="scope-title">Entire Conversation</span>
+              <span class="scope-desc" id="shareScopeEntireDesc">All messages in this chat</span>
+            </div>
+          </label>
+          <label class="share-scope-option" id="shareScopeSelectedOption">
+            <input type="radio" name="shareScope" value="selected">
+            <div class="share-scope-text">
+              <span class="scope-title">Selected Messages</span>
+              <span class="scope-desc" id="shareScopeSelectedDesc">Only selected items (0)</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Preview Box -->
+        <div class="share-preview-wrapper">
+          <div class="share-preview-header">
+            <span class="share-preview-title" id="sharePreviewChatTitle">Chat Title</span>
+            <span class="share-preview-count" id="sharePreviewMessageCount">0 messages</span>
+          </div>
+          <div class="share-preview-messages" id="sharePreviewMessagesContainer">
+            <!-- Bubbles injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Privacy & Security Notice -->
+        <div class="share-security-notice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            Anyone with this link will be able to view this shared conversation. Sensitive account tokens, API keys, or hidden reasoning are never exposed. You can revoke this link anytime.
+          </div>
+        </div>
+
+        <!-- Generated Link Section (shown after creation or if existing) -->
+        <div id="shareLinkActiveGroup" style="display: none;">
+          <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Public Share Link</label>
+          <div class="share-url-container">
+            <input type="text" class="form-input share-url-input" id="shareUrlDisplay" readonly spellcheck="false" style="flex: 1;">
+            <button class="btn-primary" id="btnCopyShareUrl" type="button" style="white-space: nowrap;">
+              Copy Link
+            </button>
+          </div>
+
+          <div class="share-secondary-actions">
+            <button class="btn-action-outline" id="btnNativeShare" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              <span>Share...</span>
+            </button>
+            <a class="btn-action-outline" id="btnOpenShareUrl" target="_blank" rel="noopener noreferrer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              <span>Open Link</span>
+            </a>
+            <button class="btn-action-outline text-danger" id="btnRevokeShareUrl" type="button" style="margin-left: auto;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+              <span>Revoke Link</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Initial Create Button (shown when no link generated yet) -->
+        <div id="shareLinkInitialGroup">
+          <button class="btn-primary" id="btnGenerateShareLink" type="button" style="width: 100%; justify-content: center; padding: 10px;">
+            <span>Generate Public Link</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Chat Modal -->
+  <div class="modal-overlay" id="renameChatModal" style="display: none;">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="font-size: 1rem;">Rename Conversation</h3>
+        <button class="modal-close-btn" id="btnCloseRenameModal">&times;</button>
+      </div>
+      <div class="modal-body" style="padding-top: 10px;">
+        <label for="renameChatInput" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Conversation Title</label>
+        <input type="text" id="renameChatInput" class="form-input" maxlength="80" placeholder="e.g. Python Matrix Multiplication" style="width: 100%;">
+      </div>
+      <div class="modal-footer" style="padding-top: 14px;">
+        <button class="btn-secondary" id="btnCancelRename">Cancel</button>
+        <button class="btn-primary" id="btnSaveRename">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Message Selection Action Bar -->
+  <div class="message-selection-bar" id="messageSelectionBar" style="display: none;">
+    <div class="selection-bar-info">
+      <span class="selection-pill" id="selectionCountBadge">0</span>
+      <span id="selectionCountLabel">messages selected</span>
+    </div>
+    <div class="selection-bar-actions">
+      <button class="btn-selection-action" id="btnSelectAllMessages" type="button">Select All</button>
+      <button class="btn-selection-action primary" id="btnCopySelectedMessages" type="button">Copy Selected</button>
+      <button class="btn-selection-action cancel" id="btnCancelMessageSelection" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Cute Confirmation Pop-up Modal -->
+  <div class="modal-overlay" id="sakoConfirmModal" style="display: none;">
+    <div class="modal-card cute-confirm-card" style="max-width: 370px;">
+      <div class="cute-confirm-icon-wrap" id="confirmModalIconWrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </div>
+      <h3 class="cute-confirm-title" id="confirmModalTitle">Are you sure?</h3>
+      <p class="cute-confirm-desc" id="confirmModalDesc">This action cannot be undone.</p>
+      <div class="cute-confirm-actions">
+        <button type="button" class="btn-secondary" id="btnConfirmCancel" style="flex: 1;">Cancel</button>
+        <button type="button" class="btn-primary" id="btnConfirmProceed" style="flex: 1;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SAKO AI Scripts -->
+  <script src="js/sako-ai.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

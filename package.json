@@ -1,0 +1,29 @@
+{
+  "name": "sako-ai-chat",
+  "version": "1.0.0",
+  "description": "SAKO AI - ChatGPT-style intelligent AI assistant developed by Hasatz Solutions Private Limited",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  },
+  "keywords": [
+    "sako-ai",
+    "chatgpt-clone",
+    "hasatz-solutions",
+    "groq-cloud",
+    "llama-3.3-70b",
+    "deep-research"
+  ],
+  "author": "Hasatz Solutions Private Limited (Founder: Sathishkumar.K, Co-Founder: Kowshika.S)",
+  "license": "ISC"
+}
