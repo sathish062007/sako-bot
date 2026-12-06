@@ -4,7 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>SAKO AI - Intelligent Assistant</title>
-  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- PWA App Manifest & Mobile App Capabilities -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="application-name" content="SAKO AI">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SAKO AI">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
   
   <!-- Highlight.js for code styling -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -101,6 +112,14 @@
       </div>
 
       <div class="sidebar-footer">
+        <button type="button" class="btn-install-app" id="btnInstallApp" style="display: none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install SAKO AI App</span>
+        </button>
         <div class="company-credit">
           Hasatz Solutions Private Limited
         </div>
@@ -132,6 +151,12 @@
           </button>
         </div>
       </nav>
+
+      <!-- Live Offline Indicator Pill -->
+      <div class="pwa-offline-banner" id="pwaOfflineBanner" style="display: none;">
+        <span class="pwa-offline-dot"></span>
+        <span>You are offline — reconnect to chat with SAKO AI</span>
+      </div>
 
       <!-- Scrollable Message Feed -->
       <div class="chat-messages-container" id="chatMessagesContainer">
@@ -810,6 +835,30 @@
       <div class="cute-confirm-actions">
         <button type="button" class="btn-secondary" id="btnConfirmCancel" style="flex: 1;">Cancel</button>
         <button type="button" class="btn-primary" id="btnConfirmProceed" style="flex: 1;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cute iOS Add to Home Screen Guide Modal -->
+  <div class="modal-overlay" id="iosInstallModal" style="display: none;">
+    <div class="modal-card cute-confirm-card ios-install-card" style="max-width: 380px;">
+      <div class="cute-confirm-icon-wrap lime">
+        <img src="/assets/icon-192.png" alt="SAKO AI" style="width: 36px; height: 36px; border-radius: 10px; object-fit: cover;">
+      </div>
+      <h3 class="cute-confirm-title">Install SAKO AI App</h3>
+      <p class="cute-confirm-desc" style="margin-bottom: 14px;">Add SAKO AI to your Home Screen for a full-screen native app experience:</p>
+      <div class="ios-install-steps">
+        <div class="ios-install-step">
+          <span class="ios-step-num">1</span>
+          <span>Tap the <strong>Share</strong> icon in Safari's toolbar</span>
+        </div>
+        <div class="ios-install-step">
+          <span class="ios-step-num">2</span>
+          <span>Scroll and tap <strong>Add to Home Screen</strong></span>
+        </div>
+      </div>
+      <div class="cute-confirm-actions">
+        <button type="button" class="btn-primary" id="btnCloseIosInstall" style="flex: 1;">Got it</button>
       </div>
     </div>
   </div>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>SAKO AI — Offline</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .offline-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 26px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 18px 46px rgba(17, 17, 17, 0.08);
+    }
+    .mascot-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: #d3f46a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(211, 244, 106, 0.45);
+    }
+    .mascot-ring img {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      object-fit: cover;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f4f5f6;
+      border: 1px solid #e5e7eb;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 0.88rem;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .btn-retry {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: #0d0d0d;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+    .btn-retry:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-card">
+    <div class="mascot-ring">
+      <img src="/assets/icon-192.png" alt="SAKO AI">
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>No Internet Connection</span>
+    </div>
+    <h1>You are offline</h1>
+    <p>SAKO AI needs an active connection to chat with the AI server. Check your Wi-Fi or mobile data and try again.</p>
+    <button class="btn-retry" onclick="window.location.href='/'">Try Again</button>
+  </div>
+  <script>
+    window.addEventListener('online', () => {
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

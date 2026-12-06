@@ -138,6 +138,21 @@ const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('he
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// PWA Manifest & Service Worker headers
+app.get('/manifest.json', (req, res) => {
+  res.type('application/manifest+json');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, '..', 'manifest.json'));
+});
+
+app.get('/sw.js', (req, res) => {
+  res.type('application/javascript');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(__dirname, '..', 'sw.js'));
+});
+
 app.use(express.static(path.join(__dirname, '..')));
 
 // ============================================================================

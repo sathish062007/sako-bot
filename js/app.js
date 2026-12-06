@@ -181,6 +181,13 @@ class SakoChatApp {
     this.auditLogsTableBody = document.getElementById('auditLogsTableBody');
     this.toastContainer = document.getElementById('toastContainer');
 
+    // PWA App Install & Offline Elements
+    this.deferredInstallPrompt = null;
+    this.btnInstallApp = document.getElementById('btnInstallApp');
+    this.pwaOfflineBanner = document.getElementById('pwaOfflineBanner');
+    this.iosInstallModal = document.getElementById('iosInstallModal');
+    this.btnCloseIosInstall = document.getElementById('btnCloseIosInstall');
+
     this.init();
   }
 
@@ -190,9 +197,15 @@ class SakoChatApp {
     this.updateLanguageUI();
     this.updateGreetingUI();
     this.bindEvents();
+    this.initPWA();
+    this.bindMobileSwipeGestures();
     this.renderHistory();
 
-    if (this.conversations.length > 0) {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'new-chat') {
+      this.createNewChat();
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (this.conversations.length > 0) {
       this.switchChat(this.conversations[0].id);
     } else {
       this.createNewChat();
@@ -2625,6 +2638,122 @@ class SakoChatApp {
     this.imageLightboxModal.style.display = 'none';
     this.lightboxImage.src = '';
     this.lightboxCaption.textContent = '';
+  }
+
+  initPWA() {
+    // 1. Register Service Worker for installability and offline fallback
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    // Show Install App button on iOS Safari when not yet installed
+    if (isIos && !isStandalone && this.btnInstallApp) {
+      this.btnInstallApp.style.display = 'inline-flex';
+    }
+
+    // 2. Capture Android / Desktop Chromium install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e;
+      if (!isStandalone && this.btnInstallApp) {
+        this.btnInstallApp.style.display = 'inline-flex';
+      }
+    });
+
+    this.btnInstallApp?.addEventListener('click', async () => {
+      if (this.deferredInstallPrompt) {
+        this.deferredInstallPrompt.prompt();
+        try {
+          const { outcome } = await this.deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            this.btnInstallApp.style.display = 'none';
+          }
+        } catch (err) {}
+        this.deferredInstallPrompt = null;
+      } else if (isIos && !isStandalone && this.iosInstallModal) {
+        this.iosInstallModal.style.display = 'flex';
+      }
+    });
+
+    this.btnCloseIosInstall?.addEventListener('click', () => {
+      if (this.iosInstallModal) this.iosInstallModal.style.display = 'none';
+    });
+    this.iosInstallModal?.addEventListener('click', (e) => {
+      if (e.target === this.iosInstallModal) {
+        this.iosInstallModal.style.display = 'none';
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this.deferredInstallPrompt = null;
+      if (this.btnInstallApp) this.btnInstallApp.style.display = 'none';
+      this.showToast('SAKO AI App installed on your device!', 'success', 'App Ready!');
+    });
+
+    // 3. Live Online / Offline Banner
+    const syncNetworkState = (notifyOnline = false) => {
+      const online = navigator.onLine;
+      if (this.pwaOfflineBanner) {
+        this.pwaOfflineBanner.style.display = online ? 'none' : 'flex';
+      }
+      if (online && notifyOnline) {
+        this.showToast('Connection restored.', 'success', 'Back online!');
+        this.refreshBackendStatus();
+      }
+    };
+
+    syncNetworkState(false);
+    window.addEventListener('online', () => syncNetworkState(true));
+    window.addEventListener('offline', () => syncNetworkState(false));
+  }
+
+  bindMobileSwipeGestures() {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let trackingSwipe = false;
+
+    document.addEventListener('touchstart', (e) => {
+      if (window.innerWidth > 768 || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const isSidebarOpen = this.sidebar?.classList.contains('open');
+      // Track only edge-swipe-to-open or swipe-to-close while sidebar is open
+      if (touch.clientX <= 36 || isSidebarOpen) {
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        trackingSwipe = true;
+      } else {
+        trackingSwipe = false;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (!trackingSwipe || window.innerWidth > 768 || e.changedTouches.length !== 1) return;
+      trackingSwipe = false;
+
+      const touch = e.changedTouches[0];
+      const deltaX = touch.clientX - touchStartX;
+      const deltaY = Math.abs(touch.clientY - touchStartY);
+
+      if (deltaY > 50) return;
+
+      const isSidebarOpen = this.sidebar?.classList.contains('open');
+      if (!isSidebarOpen && touchStartX <= 36 && deltaX > 55) {
+        this.sidebar?.classList.remove('closed');
+        this.sidebar?.classList.add('open');
+        this.sidebarBackdrop?.classList.add('active');
+      } else if (isSidebarOpen && deltaX < -55) {
+        this.sidebar?.classList.remove('open');
+        this.sidebarBackdrop?.classList.remove('active');
+      }
+    }, { passive: true });
   }
 }
 

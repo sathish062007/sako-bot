@@ -3276,3 +3276,133 @@ body {
     border-radius: var(--radius-lg);
   }
 }
+
+/* ==========================================================================
+   PWA Native App Experience, Standalone Mode & Install Controls
+   ========================================================================== */
+
+button,
+.history-item,
+.suggestion-card,
+.language-card {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chat-messages-container {
+  overscroll-behavior-y: contain;
+}
+
+.assistant-message-body,
+.user-message-bubble,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.btn-install-app {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: var(--sako-lime);
+  border: 1px solid var(--sako-lime-border);
+  border-radius: var(--radius-full);
+  color: var(--sako-black);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-install-app:hover {
+  background: var(--sako-lime-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(184, 225, 58, 0.35);
+}
+
+.btn-install-app:active {
+  transform: scale(0.98);
+}
+
+.pwa-offline-banner {
+  margin: 0 auto 6px auto;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  flex-shrink: 0;
+  animation: fadeInToast 0.2s ease;
+}
+
+.pwa-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+  flex-shrink: 0;
+}
+
+.ios-install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.ios-install-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.ios-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sako-lime);
+  border: 1px solid var(--sako-lime-border);
+  color: var(--sako-black);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media all and (display-mode: standalone) {
+  .top-navbar {
+    padding-top: max(6px, env(safe-area-inset-top, 6px));
+    height: calc(56px + env(safe-area-inset-top, 0px));
+  }
+
+  .chat-input-wrapper {
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  }
+
+  .sidebar {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
